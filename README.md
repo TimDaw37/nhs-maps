@@ -9,6 +9,8 @@ Health and NHS figures, drawn as landscapes. Life expectancy covers the whole UK
 - [NHS dentists](https://timdaw37.github.io/nhs-maps/dentists/): the higher the ground, the more people who have not seen an NHS dentist.
 - [Life expectancy](https://timdaw37.github.io/nhs-maps/life-expectancy/): the higher the ground, the longer the lives.
 
+The [front page](https://timdaw37.github.io/nhs-maps/) switches between all six maps. Add a name to link straight to one, such as `#dentists`.
+
 Data sources, method and limits are described on each page.
 
 How the figures are refreshed each month: [update/README.md](update/README.md).

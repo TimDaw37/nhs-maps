@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><title>NHS maps</title><meta name="description" content="Six maps of health and the NHS, drawn as landscapes."><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem}h1{margin-bottom:.3rem}li{margin:0 0 1rem}ul{padding:0;list-style:none}</style></head>
-<body><h1>NHS maps</h1><p>Health figures drawn as landscapes. Turn them, zoom in, and step through the years.</p><ul>
-<li><a href="ambulance/index.html">England's ambulances: where the wait is steepest</a><br>Response times, with A&amp;E departments and handover times.</li>
-<li><a href="waiting-times/index.html">England's hospital waits: where the climb is steepest</a><br>Waiting lists for planned treatment, by area and type of treatment.</li>
-<li><a href="cancer-waits/index.html">England's cancer waits: where targets are missed most</a><br>Waits for diagnosis and treatment against the three NHS standards.</li>
-<li><a href="gp-appointments/index.html">England's GP appointments: where they are booked furthest ahead</a><br>The gap between booking and being seen, in 106 local areas.</li>
-<li><a href="dentists/index.html">England's NHS dentists: where fewest people are seen</a><br>Adults and children not seen by an NHS dentist, by council area.</li>
-<li><a href="life-expectancy/index.html">The UK's life expectancy: where the high ground is</a><br>Length of life and years in good health, for men and women, across all four nations.</li>
-</ul></body></html>
+<style>
+:root{color-scheme:light dark}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:light-dark(#fcfcfb,#1a1a19);color:light-dark(#0b0b0b,#fff);font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;align-items:center;gap:6px 14px;padding:8px 14px;border-bottom:1px solid light-dark(#dcdad4,#3a3a37)}
+h1{font-size:16px;margin:0;white-space:nowrap}
+nav{display:flex;gap:6px;overflow-x:auto;min-width:0;padding:2px}
+nav a{flex:none;padding:9px 12px;border:1px solid light-dark(#c9c7c0,#4a4a46);border-radius:8px;color:inherit;text-decoration:none}
+nav a[aria-current]{background:light-dark(#0b0b0b,#fff);color:light-dark(#fff,#0b0b0b);border-color:transparent}
+iframe{flex:1;border:0;width:100%;min-height:0}
+@media(max-width:900px){.top{flex-direction:column;align-items:stretch;padding:8px}nav{flex-wrap:wrap}h1{display:none}nav a{box-sizing:border-box;flex:1 1 30%;text-align:center;padding:10px 4px;font-size:13px}}
+</style></head>
+<body><div class="top"><h1>NHS maps</h1><nav aria-label="Maps"><a href="life-expectancy/index.html" data-m="life-expectancy">Life expectancy</a><a href="dentists/index.html" data-m="dentists">Dentists</a><a href="gp-appointments/index.html" data-m="gp-appointments">GP appointments</a><a href="cancer-waits/index.html" data-m="cancer-waits">Cancer waits</a><a href="ambulance/index.html" data-m="ambulance">Ambulances</a><a href="waiting-times/index.html" data-m="waiting-times">Hospital waits</a></nav></div><iframe title="Map"></iframe>
+<script>{
+const f=document.querySelector('iframe'),L=[...document.querySelectorAll('nav a')];
+for(const a of L)a.href='#'+a.dataset.m;
+let now;
+const show=()=>{
+  const a=L.find(x=>x.dataset.m===location.hash.slice(1))||L[0];
+  if(a===now)return;now=a;
+  for(const x of L)x===a?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');
+  f.title=a.textContent+' map';document.title=a.textContent+' | NHS maps';
+  f.contentWindow.location.replace(new URL(a.dataset.m+'/index.html',document.baseURI));
+};
+addEventListener('hashchange',show);show();
+}</script></body></html>
