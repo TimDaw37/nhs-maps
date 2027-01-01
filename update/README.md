@@ -13,3 +13,14 @@ NHS England publishes new figures at 9.30am on a Thursday, usually the second of
 3. Open both pages and check the newest month before pushing.
 
 Both scripts need Python with pandas, numpy and openpyxl. They stop without writing anything if the figures fail their checks, for example if England's waiting list does not match NHS England's own series. They will also stop when the 36 local areas change, and `ambulance.py` stops at the new financial year (April 2027 data, out in May), when NHS England starts a new C2 by ICB file.
+
+## GP appointments and cancer waits
+
+| File | Page |
+|---|---|
+| Regional CSV zip and the publication summary workbook | [Appointments in General Practice](https://digital.nhs.uk/data-and-information/publications/statistical/appointments-in-general-practice) |
+| ICB sub-location workbook for the year, and the national time series with revisions | [Cancer Waiting Times](https://www.england.nhs.uk/statistics/statistical-work-areas/cancer-waiting-times/) |
+
+Run `newer.py` (the two commands are at the top of the file). It stops without writing if the figures do not match the published totals. Update the share of practices in "Coverage" on the GP page by hand.
+
+Dentists and life expectancy are refreshed about once a year and have no update script yet.

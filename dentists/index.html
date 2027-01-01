@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>NHS dentists landscape</title>
+<meta name="description" content="Share of adults and children in England not seen by an NHS dentist, by council area, drawn as a landscape, from 2019 to 2026.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/landscape.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <div><h1>England's NHS dentists: where fewest people are seen</h1><div class="sub">The higher the ground, the more people who have not seen an NHS dentist</div><nav class="maps" aria-label="NHS maps"><a href="../ambulance/index.html">Ambulances</a><a href="../waiting-times/index.html">Hospital waits</a><a href="../cancer-waits/index.html">Cancer waits</a><a href="../gp-appointments/index.html">GP appointments</a><b aria-current="page">Dentists</b><a href="../life-expectancy/index.html">Life expectancy</a></nav></div>
+  <div id="time"><button id="play" type="button">Play</button><button id="prev" type="button" aria-label="Earlier">◀</button><output id="when"></output><button id="next" type="button" aria-label="Later">▶</button><input id="slide" type="range" min="0" step="1" aria-label="Date"></div>
+</header>
+<main>
+  <div id="mapwrap">
+    <div id="stage">
+      <svg id="flat" role="img" aria-label="Relief map: The higher the ground, the more people who have not seen an NHS dentist"></svg>
+      <div id="land3d" hidden></div><div id="labels"></div><div id="tip" hidden></div>
+    </div>
+    <div class="box" id="ctl">
+      <div class="seg" id="dim" role="group" aria-label="Landscape style"><button type="button" data-k="2d">Flat</button><button type="button" data-k="3d">3D</button></div>
+      <select id="meas" aria-label="Measure"></select>
+      <select id="tf" aria-label="Group"></select>
+      <p id="note"></p>
+    </div>
+    <div class="box" id="leg">
+      <b id="legT" style="color:var(--text-primary)"></b><canvas id="ramp" width="240" height="11"></canvas><div id="ends"></div><p id="legN"></p>
+    </div>
+  </div>
+  <aside>
+    <div class="tiles" id="tiles"></div>
+    <h2 id="chT"></h2><div class="keys" id="keys"></div><svg id="chart" role="img" aria-label="Trend over time"></svg>
+    <div id="hosp"></div>
+    <h2 id="liT"></h2><p class="hint" id="liN"></p><input id="find" type="search" placeholder="Find an area" aria-label="Find an area"><div id="list"></div>
+    <details open><summary>About these figures</summary>
+      <p><b>What is measured.</b> The share of people who had no NHS dental treatment in the two years (adults) or one year (children) up to the end of the month shown. Those are the longest gaps between check-ups that NICE recommends. Areas are where patients live, not where the dentist is.</p>
+      <p><b>What it cannot show.</b> Not being seen is not the same as being turned away. Some people use private dentists, which these figures leave out, and some do not try. So high ground can mean few NHS places, more private care, or both.</p>
+      <p><b>Sea level</b> is England in February 2020, just before the pandemic: 50.7% of adults and 40.1% of children not seen. In 2020 and 2021 most routine dentistry stopped or slowed, so the figures rise for everyone, and for adults they stay high for two years because each figure looks back that far.</p>
+      <p><b>Populations</b> are mid-year estimates updated once a year, so small steps can appear when they change. The City of London is left grey because so few people live there. Patients with no usable address count towards England but not any area.</p>
+      <p><b>Landscape.</b> Each area has one figure. It is spread evenly across the area and softened over about 6 km, so the slopes between areas are drawing, not data. Read values from the labels and list. The scale is fixed for each measure, so dates can be compared.</p><p><b>Why only England?</b> Scotland, Wales and Northern Ireland publish different measures, so they are left flat and grey.</p>
+      <p>Source: <a href="https://www.nhsbsa.nhs.uk/statistical-collections/dental-england/dental-statistics-england-202526">NHS Business Services Authority, Dental statistics, England 2025/26</a>, published 27 August 2026 and updated 20 October 2026, Open Government Licence v3.0. Prompted by <a href="https://ukbynumbers.org/nhs-and-healthcare/">UK by Numbers</a>. Landscape method from <a href="https://timdaw37.github.io/gb-power-flow/">GB Power Flow</a>. Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2026. Other coastlines: GB Power Flow.</p>
+    </details>
+  </aside>
+</main>
+<script>
+const pc=v=>v.toFixed(1)+'%',pt=v=>v.toFixed(1)+' points',cnt=w=>(a,b,n)=>[w,a+' of '+b,n];
+window.MAP={nation:'England',noun:{lad:'council areas'},cell:2,sigma:6,
+ meas:{un:'Not seen by an NHS dentist'},opts:{A:'Adults, in the last two years',C:'Children, in the last year'},
+ m:{'un.A':{n:'Adults not seen in two years',unit:'lad',std:50.7,h0:14,mx:34,ends:[30,50.7,65,85],step:5,div:10,f:pc,d:pt,of:' of adults',s:'50.7%',k:'England before the pandemic',u:'%',tick:[10,20],count:cnt('At or below sea level'),first:'most people not seen first',leg:'Sea level (heavy line) is England before the pandemic, 50.7% in February 2020. Each contour is 5 points.'},
+  'un.C':{n:'Children not seen in a year',unit:'lad',std:40.1,h0:14,mx:38,ends:[15,40.1,60,80],step:5,div:10,f:pc,d:pt,of:' of children',s:'40.1%',k:'England before the pandemic',u:'%',tick:[10,20],count:cnt('At or below sea level'),first:'most people not seen first',leg:'Sea level (heavy line) is England before the pandemic, 40.1% in February 2020. Each contour is 5 points.'}}};
+</script>
+<script type="module" src="../assets/landscape.js"></script>
+</body>
+</html>

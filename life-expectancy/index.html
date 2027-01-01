@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Life expectancy landscape</title>
+<meta name="description" content="Life expectancy and years in good health across the UK, drawn as a landscape, for men and women, from 2001 to 2025.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/landscape.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <div><h1>The UK's life expectancy: where the high ground is</h1><div class="sub">The higher the ground, the longer the lives</div><nav class="maps" aria-label="NHS maps"><a href="../ambulance/index.html">Ambulances</a><a href="../waiting-times/index.html">Hospital waits</a><a href="../cancer-waits/index.html">Cancer waits</a><a href="../gp-appointments/index.html">GP appointments</a><a href="../dentists/index.html">Dentists</a><b aria-current="page">Life expectancy</b></nav></div>
+  <div id="time"><button id="play" type="button">Play</button><button id="prev" type="button" aria-label="Earlier">◀</button><output id="when"></output><button id="next" type="button" aria-label="Later">▶</button><input id="slide" type="range" min="0" step="1" aria-label="Date"></div>
+</header>
+<main>
+  <div id="mapwrap">
+    <div id="stage">
+      <svg id="flat" role="img" aria-label="Relief map: The higher the ground, the longer the lives"></svg>
+      <div id="land3d" hidden></div><div id="labels"></div><div id="tip" hidden></div>
+    </div>
+    <div class="box" id="ctl">
+      <div class="seg" id="dim" role="group" aria-label="Landscape style"><button type="button" data-k="2d">Flat</button><button type="button" data-k="3d">3D</button></div>
+      <select id="meas" aria-label="Measure"></select>
+      <select id="tf" aria-label="Group"></select>
+      <p id="note"></p>
+    </div>
+    <div class="box" id="leg">
+      <b id="legT" style="color:var(--text-primary)"></b><canvas id="ramp" width="240" height="11"></canvas><div id="ends"></div><p id="legN"></p>
+    </div>
+  </div>
+  <aside>
+    <div class="tiles" id="tiles"></div>
+    <h2 id="chT"></h2><div class="keys" id="keys"></div><svg id="chart" role="img" aria-label="Trend over time"></svg>
+    <div id="hosp"></div>
+    <h2 id="liT"></h2><p class="hint" id="liN"></p><input id="find" type="search" placeholder="Find an area" aria-label="Find an area"><div id="list"></div>
+    <details open><summary>About these figures</summary>
+      <p><b>High is good here.</b> On the other NHS maps, high ground means a worse figure. On this one it means longer lives.</p>
+      <p><b>Life expectancy at birth</b> is how long a baby would live on average if today's local death rates stayed the same all their life. It is a summary of death rates now, not a forecast for babies born now, and people also move between areas. Each figure covers three years together.</p>
+      <p><b>Years in good health</b> (healthy life expectancy) combines death rates with surveys and censuses asking people to rate their own health. The Office for National Statistics calls these official statistics in development, because fewer people now answer the survey and it is using an interim method. They cover larger areas in England: counties rather than districts. Local figures for Northern Ireland start in 2014 to 2016.</p>
+      <p><b>Likely range</b> is the 95% confidence interval. It is narrow for most life expectancy figures, but often several years wide for years in good health, so small differences between areas may mean little. Orkney and Shetland are marked very uncertain and left out of the highest and lowest.</p>
+      <p><b>Sea level</b> is the latest UK average, kept fixed, so the land rises out of the sea as lives lengthen. The dip around 2020 to 2022 includes deaths in the pandemic.</p>
+      <p><b>Left grey.</b> The City of London and the Isles of Scilly have too few people for a figure.</p>
+      <p><b>Landscape.</b> Each area has one figure. It is spread evenly across the area and softened over about 6 km, so the slopes between areas are drawing, not data. Read values from the labels and list. The scale is fixed for each measure, so dates can be compared.</p>
+      <p>Sources: Office for National Statistics, <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/bulletins/lifeexpectancyforlocalareasoftheuk/latest">Life expectancy for local areas of the UK</a>, published 10 December 2026, and <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/bulletins/healthstatelifeexpectanciesuk/between2011to2013and2022to2024">Healthy life expectancy, UK</a>, published 19 February 2026. Prompted by <a href="https://ukbynumbers.org/nhs-and-healthcare/">UK by Numbers</a>. Landscape method from <a href="https://timdaw37.github.io/gb-power-flow/">GB Power Flow</a>. Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2026. Other coastlines: GB Power Flow.</p>
+    </details>
+  </aside>
+</main>
+<script>
+const y=v=>v.toFixed(1)+' years',cnt=(a,b,n)=>['Above the UK average',(b-a)+' of '+b,n];
+const mk=(n,unit,std,h0,mx,ends,step,from)=>({n,unit,std,h0,mx,ends,step,from,div:10,f:y,d:y,s:std+' years',k:'the UK average',count:cnt,u:'',tick:[1,2,5,10],hi:'Longest',low:'Shortest',first:'longest first',leg:'Sea level (heavy line) is the latest UK average, '+std+' years. Each contour is '+step+(step>1?' years.':' year.')});
+window.MAP={nation:'UK',noun:{lad:'council areas',cty:'counties and council areas'},cell:2.5,sigma:6,zk:70,pace:700,
+ meas:{le:'Life expectancy at birth',hle:'Years in good health, from birth'},opts:{M:'Men',F:'Women'},
+ m:{'le.M':mk('Life expectancy, men','lad',79.4,2.5,5.5,[73,76,79.4,82,85],1,70),'le.F':mk('Life expectancy, women','lad',83.3,2.5,5.5,[77,80,83.3,86,89],1,74),
+  'hle.M':mk('Years in good health, men','cty',60.7,5,12,[49,55,60.7,66,72],2,45),'hle.F':mk('Years in good health, women','cty',60.9,5,12,[49,55,60.9,66,72],2,45)},
+ shaky:(u,c)=>u==='cty'&&(c==='S12000023'||c==='S12000027'),
+ flat:{w:760,cx:315,e:660},view3d:{h:1130,w:1080,mh:1130,mw:760,ox:-25,mox:60,oz:60},
+ detail:({c,n,D,unit,esc})=>{const g=(o,k)=>{const q=(D[o][k][c]||'').split(',');return [q[0],q.at(-1)].map(v=>v===''||v==null?null:+v/10)},p=unit==='lad'?'le':'hle',P=D.per[p+'.M'],lab=q=>q.replace('-',' to '),row=(t,k)=>{const v=g('v',k),l=g('lo',k),h=g('hi',k);return v[1]==null?'':`<tr><td>${t}</td><td>${v[0]==null?'–':v[0].toFixed(1)}</td><td>${v[1].toFixed(1)}</td><td>${l[1].toFixed(1)} to ${h[1].toFixed(1)}</td></tr>`};
+  const r=row('Men',p+'.M')+row('Women',p+'.F');return r?`<h2>${n}: ${unit==='lad'?'life expectancy':'years in good health'}</h2><table><tr><th></th><th>${lab(P[0])}</th><th>${lab(P.at(-1))}</th><th>Likely range now</th></tr>${r}</table>`:''}};
+</script>
+<script type="module" src="../assets/landscape.js"></script>
+</body>
+</html>

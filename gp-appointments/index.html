@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>GP appointments landscape</title>
+<meta name="description" content="Time between booking and having a GP practice appointment in England, by local NHS area, drawn as a landscape, monthly from November 2021.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/landscape.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <div><h1>England's GP appointments: where they are booked furthest ahead</h1><div class="sub">The higher the ground, the more appointments with a long gap after booking</div><nav class="maps" aria-label="NHS maps"><a href="../ambulance/index.html">Ambulances</a><a href="../waiting-times/index.html">Hospital waits</a><a href="../cancer-waits/index.html">Cancer waits</a><b aria-current="page">GP appointments</b><a href="../dentists/index.html">Dentists</a><a href="../life-expectancy/index.html">Life expectancy</a></nav></div>
+  <div id="time"><button id="play" type="button">Play</button><button id="prev" type="button" aria-label="Earlier">◀</button><output id="when"></output><button id="next" type="button" aria-label="Later">▶</button><input id="slide" type="range" min="0" step="1" aria-label="Date"></div>
+</header>
+<main>
+  <div id="mapwrap">
+    <div id="stage">
+      <svg id="flat" role="img" aria-label="Relief map: The higher the ground, the more appointments with a long gap after booking"></svg>
+      <div id="land3d" hidden></div><div id="labels"></div><div id="tip" hidden></div>
+    </div>
+    <div class="box" id="ctl">
+      <div class="seg" id="dim" role="group" aria-label="Landscape style"><button type="button" data-k="2d">Flat</button><button type="button" data-k="3d">3D</button></div>
+      <select id="meas" aria-label="Measure"></select>
+      <select id="tf" aria-label="Group"></select>
+      <p id="note"></p>
+    </div>
+    <div class="box" id="leg">
+      <b id="legT" style="color:var(--text-primary)"></b><canvas id="ramp" width="240" height="11"></canvas><div id="ends"></div><p id="legN"></p>
+    </div>
+  </div>
+  <aside>
+    <div class="tiles" id="tiles"></div>
+    <h2 id="chT"></h2><div class="keys" id="keys"></div><svg id="chart" role="img" aria-label="Trend over time"></svg>
+    <div id="hosp"></div>
+    <h2 id="liT"></h2><p class="hint" id="liN"></p><input id="find" type="search" placeholder="Find an area" aria-label="Find an area"><div id="list"></div>
+    <details open><summary>About these figures</summary>
+      <p><b>What is measured.</b> The gap between the day an appointment was booked and the day it took place, for all appointments in GP practice systems: with GPs, nurses and other staff, in person, by phone and online. Sea level is England's average for November 2021 to October 2022, the first year shown. There is no official standard.</p>
+      <p><b>A long gap is not always a long wait.</b> Many appointments are booked ahead on purpose, such as reviews, repeat tests and jabs, or because the patient chose a later day. The figures also cannot show people who tried and could not book.</p>
+      <p><b>October stands out every year.</b> The share booked over two weeks ahead jumps to about 20 to 25%, probably because flu clinics are booked well in advance. Compare each October with other Octobers.</p>
+      <p><b>Coverage.</b> NHS England calls these official statistics in development. They come from systems built for running a practice, and practices record things differently. 98.9% of practices were included in October 2026. Appointments with no usable booking date, under 0.1%, are left out of the shares here.</p>
+      <p><b>Areas</b> are the 106 NHS sub-areas used since April 2026. Before May 2024 the East Berkshire figure is for the wider Frimley area it was part of.</p>
+      <p><b>Landscape.</b> Each area has one figure. It is spread evenly across the area and softened over about 9 km, so the slopes between areas are drawing, not data. Read values from the labels and list. The scale is fixed for each measure, so dates can be compared.</p><p><b>Why only England?</b> Scotland, Wales and Northern Ireland publish different measures, so they are left flat and grey.</p>
+      <p>Source: <a href="https://digital.nhs.uk/data-and-information/publications/statistical/appointments-in-general-practice/october-2026">NHS England, Appointments in General Practice, October 2026</a>, published 26 November 2026, and the April 2024 edition for earlier months, Open Government Licence v3.0. Prompted by <a href="https://ukbynumbers.org/nhs-and-healthcare/">UK by Numbers</a>. Landscape method from <a href="https://timdaw37.github.io/gb-power-flow/">GB Power Flow</a>. Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2026. Other coastlines: GB Power Flow.</p>
+    </details>
+  </aside>
+</main>
+<script>
+const pc=v=>v.toFixed(1)+'%',pt=v=>v.toFixed(1)+' points',cnt=w=>(a,b,n)=>[w,a+' of '+b,n];
+window.MAP={nation:'England',noun:{sub:'local areas'},cell:2.5,sigma:9,
+ meas:{w2:'Over two weeks after booking',w4:'Over four weeks after booking',ns:'Not on the day of booking'},
+ m:{w2:{n:'Appointments over two weeks after booking',unit:'sub',std:14.9,h0:7,mx:22,ends:[5,14.9,25,37],step:2.5,div:10,f:pc,d:pt,of:' of appointments',s:'14.9%',k:'the first-year average',u:'%',tick:[5,10],count:cnt('At or below sea level'),first:'most long gaps first',leg:'Sea level (heavy line) is England in the first year of these figures, 14.9%. Each contour is 2.5 points.'},
+  w4:{n:'Appointments over four weeks after booking',unit:'sub',std:3.7,h0:3,mx:14,ends:[0,3.7,8,18],step:1,div:10,f:pc,d:pt,of:' of appointments',s:'3.7%',k:'the first-year average',u:'%',tick:[2,5],count:cnt('At or below sea level'),first:'most long gaps first',leg:'Sea level (heavy line) is England in the first year of these figures, 3.7%. Each contour is 1 point.'},
+  ns:{n:'Appointments not on the day of booking',unit:'sub',std:56.2,h0:8,mx:16,ends:[42,56.2,64,72],step:2.5,div:10,f:pc,d:pt,of:' of appointments',s:'56.2%',k:'the first-year average',u:'%',tick:[10,20],count:cnt('At or below sea level'),first:'fewest same-day appointments first',leg:'Sea level (heavy line) is England in the first year of these figures, 56.2%. Each contour is 2.5 points.'}},
+ note:p=>p.endsWith('-10')?'October always jumps, probably because flu jabs are booked weeks ahead. Compare it with other Octobers.':''};
+</script>
+<script type="module" src="../assets/landscape.js"></script>
+</body>
+</html>
