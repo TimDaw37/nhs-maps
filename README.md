@@ -7,6 +7,8 @@ NHS data for England, drawn as landscapes.
 
 Data sources, method and limits are described on the page.
 
+How the figures are refreshed each month: [update/README.md](update/README.md).
+
 ## Licence
 
 Code: MIT. Landscape method from [GB Power Flow](https://timdaw37.github.io/gb-power-flow/).
