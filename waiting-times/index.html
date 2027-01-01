@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>NHS waiting times landscape</title>
+<meta name="claude:search" content="Interactive relief map of NHS waiting times for planned hospital treatment in England, drawn as a landscape: hills where more of the waiting list has waited over 18 weeks, sea level at the NHS standard. Flat and 3D views for 36 local health areas, 23 treatment choices, monthly from April 2018 to October 2026, with a ranked list, trend chart and main hospitals. Sister map to the ambulance response landscape and GB Power Flow.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;
+  --surface-0:#f4f3f0;--surface-1:#fcfcfb;--surface-2:#ffffff;--text-primary:#0b0b0b;--text-secondary:#52514e;--text-muted:#6d6c67;
+  --border:#dddbd5;--sea:#e9eef3;--nodata:#d9d6ce;--abroad:#e6e3dc;--line:#2a78d6;--std:#b3261e}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;
+  --surface-0:#121211;--surface-1:#1a1a19;--surface-2:#222220;--text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#9a998f;
+  --border:#34342f;--sea:#141a20;--nodata:#3a3a36;--abroad:#2a2a27;--line:#5a9fec;--std:#ef7d74}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --surface-0:#121211;--surface-1:#1a1a19;--surface-2:#222220;--text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#9a998f;
+  --border:#34342f;--sea:#141a20;--nodata:#3a3a36;--abroad:#2a2a27;--line:#5a9fec;--std:#ef7d74}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;border-bottom:1px solid var(--border);background:var(--surface-1)}
+h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.sub{color:var(--text-secondary);font-size:13px}
+button,select{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:6px;padding:6px 11px;cursor:pointer;min-height:34px}
+button:hover,select:hover{border-color:var(--text-muted)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--line);outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 94px);min-height:640px}
+#mapwrap{position:relative;background:var(--sea);overflow:hidden}
+#flat,#land3d{position:absolute;inset:0;width:100%;height:100%}
+#land3d{touch-action:none;cursor:grab}
+#land3d canvas{display:block;width:100%!important;height:100%!important}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--text-secondary);text-align:center;max-width:260px}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;transform:translate(-50%,-100%);background:var(--surface-1);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:12px;line-height:1.25;text-align:center;white-space:nowrap}
+#labels div::after{content:"";position:absolute;left:50%;top:100%;height:9px;border-left:1px solid var(--text-primary)}
+#labels div.sel{border-color:var(--text-primary)}
+#labels b{font-variant-numeric:tabular-nums}
+.seg{display:inline-flex}.seg button{border-radius:0;white-space:nowrap;padding:6px 10px;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+.box{background:color-mix(in srgb,var(--surface-1) 93%,transparent);border:1px solid var(--border);border-radius:8px;padding:9px 11px;position:absolute;left:12px;z-index:2}
+#ctl{top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;width:284px}
+#ctl select{width:100%}
+#ctl p{margin:0;font-size:12.5px;line-height:1.38;color:var(--text-secondary)}
+#leg{bottom:12px;width:284px;font-size:12px;color:var(--text-secondary)}
+#ramp{display:block;width:100%;height:11px;border-radius:3px;margin:5px 0 2px}
+#ends{position:relative;height:16px}#ends span{position:absolute;transform:translateX(-50%);white-space:nowrap}#ends span:first-child{transform:none}#ends span:last-child{transform:translateX(-100%)}
+#leg p{margin:4px 0 0;line-height:1.38}
+.maps{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;margin-top:3px}.maps a{color:var(--line);padding:3px 0}.maps b{font-weight:600;padding:3px 0}
+#time{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
+#time output{font-weight:600;min-width:118px;text-align:center;font-variant-numeric:tabular-nums}
+#slide{width:150px;accent-color:var(--text-primary)}
+aside{background:var(--surface-1);border-left:1px solid var(--border);padding:16px 18px;overflow:auto}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 11px}
+.tile .k{font-size:12.5px;color:var(--text-muted)}.tile .v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.25}.tile .n{font-size:12.5px;color:var(--text-secondary);line-height:1.3}
+h2{font-size:14.5px;margin:18px 0 4px;font-weight:650}
+.hint{color:var(--text-muted);font-size:12.5px;margin:2px 0 6px}
+#chart{display:block;width:100%;height:170px;cursor:pointer;touch-action:pan-y}
+#chart text{font-size:11.5px;fill:var(--text-muted)}
+.keys{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px;color:var(--text-secondary)}.keys i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:5px}
+#list button{display:grid;grid-template-columns:minmax(0,1fr) 92px 62px;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;padding:5px 4px;min-height:32px;line-height:1.25}
+#list button:hover{background:var(--surface-0)}#list button.sel{background:var(--surface-0);font-weight:650}
+#list .t{height:9px;position:relative;background:linear-gradient(var(--border),var(--border)) bottom/100% 1px no-repeat}
+#list .t i{display:block;height:100%;border-radius:0 3px 3px 0}#list .t s{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--std);box-shadow:0 0 0 1px var(--surface-1)}
+#hosp table{width:100%;border-collapse:collapse;font-size:13px}#hosp td,#hosp th{padding:5px 4px;border-bottom:1px solid var(--border);text-align:left;font-weight:400;line-height:1.25}#hosp th{color:var(--text-muted);font-size:12.5px}#hosp td+td,#hosp th+th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#list .n{text-align:right;font-variant-numeric:tabular-nums}
+#tip{position:absolute;pointer-events:none;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 18px rgba(0,0,0,.14);width:max-content;max-width:250px;z-index:5;line-height:1.35}
+details{margin-top:18px;border-top:1px solid var(--border);padding-top:10px;font-size:13px;color:var(--text-secondary)}
+summary{cursor:pointer;color:var(--text-primary);font-weight:600;min-height:28px}details p{margin:7px 0}a{color:var(--line)}
+.L-ct path{fill:none;stroke:rgba(40,30,20,.32);stroke-width:.7;vector-effect:non-scaling-stroke}.L-ct .z{stroke:rgba(20,20,20,.8);stroke-width:1.5}
+.area{fill:transparent;stroke:rgba(20,20,20,.28);stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}.area.sel{stroke:#0b0b0b;stroke-width:2.2}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}#mapwrap{display:flex;flex-direction:column}#stage{position:relative;height:96vw;max-height:78vh;order:2}.box{position:static;width:auto!important;margin:10px 12px;background:var(--surface-1)}#leg{order:3}aside{border-left:0;border-top:1px solid var(--border)}#time{margin-left:0}}
+@media (min-width:901px){#stage{position:absolute;inset:0}}
+@media (max-width:600px){header{padding:10px 12px}button,select{min-height:42px}#list button{min-height:42px}select{font-size:16px}#slide{flex:1}#time{width:100%}aside{padding:14px 12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <div><h1>England's hospital waits: where the climb is steepest</h1><div class="sub">Waiting lists for planned treatment, by local area. The higher the ground, the longer the waits</div><nav class="maps" aria-label="NHS maps"><a href="https://timdaw37.github.io/nhs-maps/ambulance/">Ambulances</a><b aria-current="page">Hospital waiting times</b></nav></div>
+  <div id="time"><button id="play" type="button">Play</button><button id="prev" type="button" aria-label="Earlier">◀</button><output id="when"></output><button id="next" type="button" aria-label="Later">▶</button><input id="slide" type="range" min="0" step="1" aria-label="Month"></div>
+</header>
+<main>
+  <div id="mapwrap">
+    <div id="stage">
+      <svg id="flat" role="img" aria-label="Relief map of England: higher ground where waits for planned hospital treatment are longer"></svg>
+      <div id="land3d" hidden></div><div id="labels"></div><div id="tip" hidden></div>
+    </div>
+    <div class="box" id="ctl">
+      <div class="seg" id="dim" role="group" aria-label="Landscape style"><button type="button" data-k="2d">Flat</button><button type="button" data-k="3d">3D</button></div>
+      <select id="meas" aria-label="Measure"></select>
+      <select id="tf" aria-label="Type of treatment"></select>
+      <p id="note"></p>
+    </div>
+    <div class="box" id="leg">
+      <b id="legT" style="color:var(--text-primary)"></b><canvas id="ramp" width="240" height="11"></canvas><div id="ends"></div><p id="legN"></p>
+    </div>
+  </div>
+  <aside>
+    <div class="tiles" id="tiles"></div>
+    <h2 id="chT"></h2><div class="keys" id="keys"></div><svg id="chart" role="img" aria-label="Trend by month"></svg>
+    <div id="hosp"></div>
+    <h2 id="liT"></h2><p class="hint" id="liN"></p><div id="list"></div>
+    <details open><summary>About these figures</summary>
+      <p><b>What is measured.</b> Waits for planned, consultant-led hospital treatment in England, counted from referral to the start of treatment (RTT). The figures cover everyone still waiting at the end of each month. One person can be on the list more than once.</p>
+      <p><b>Sea level.</b> For waits over 18 weeks, sea level is the NHS standard: at least 92% of the list should have waited 18 weeks or less, so no more than 8% over. The government aims to meet it again by March 2029. For waits over a year, it is the 1% goal set for March 2026. The typical wait has no official standard, so sea level there is England's figure for February 2020, just before the pandemic: 7.5 weeks.</p>
+      <p><b>Typical wait</b> is the median: half the list has waited less, half more. It is time waited so far, not the total wait to treatment.</p>
+      <p><b>Landscape.</b> Each area has one figure. It is spread evenly across the area and softened over about 12 km, so the slopes between areas are drawing, not data. Read values from the labels and list. The scale is fixed for each measure, so months and treatments can be compared.</p>
+      <p><b>Missing hospitals.</b> Some trusts sent no data in some months. In October 2026 these included Sheffield, Nottingham, Plymouth, Torbay and Northampton General. Areas where missing trusts hold an estimated 10% or more of the list are marked “incomplete”. Where it is half or more, the area is left grey, as Nottinghamshire is now, and drawn level with its neighbours. England figures here leave out missing trusts too; NHS England's headline total of 7.4 million adds estimates for them.</p>
+      <p><b>Areas</b> are the 36 integrated care boards as drawn from April 2026, by where patients are registered, not where they are treated. Earlier months are rebuilt from the smaller commissioning areas of the time. Some fits are approximate. From April 2021 to March 2026 Frimley is shared between three of today's areas in proportion to their March 2021 lists. Until mid 2022 west Birmingham is counted with the Black Country, and Glossop with Greater Manchester. Care commissioned nationally is in the England figure only.</p>
+      <p><b>Breaks in the series.</b> Community services left these statistics in February 2024. The “other” treatment groups start in April 2021. Lists under 100 are left grey.</p>
+      <p><b>Why only England?</b> Scotland, Wales and Northern Ireland measure waits differently, so they are left flat and grey.</p>
+      <p>Sources: <a href="https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/">NHS England, Referral to Treatment Waiting Times</a>, published 10 December 2026; goals from the <a href="https://www.england.nhs.uk/long-read/reforming-elective-care-for-patients/">elective care reform plan</a> and <a href="https://www.england.nhs.uk/long-read/2025-26-priorities-and-operational-planning-guidance">2025/26 planning guidance</a>. Prompted by <a href="https://ukbynumbers.org/nhs-and-healthcare/">UK by Numbers</a>. Sister map: <a href="https://timdaw37.github.io/nhs-maps/ambulance/">ambulance response times</a>. Landscape method from <a href="https://timdaw37.github.io/gb-power-flow/">GB Power Flow</a>. Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2026. Other coastlines: GB Power Flow.</p>
+    </details>
+  </aside>
+</main>
+<script type="module">
+{
+// data.json: one record per line. First the months and treatments, then England, then the 36 areas. geo.json: map outlines.
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
+let X,G;try{[X,G]=await Promise.all([get('data.json'),get('geo.json')])}catch(e){document.getElementById('land3d').hidden=false;document.getElementById('land3d').innerHTML='<div class="msg">The figures could not be loaded. Please reload the page.</div>';throw e}
+const D={months:X[0].months,tf:X[0].tf,eng:X[1],icb:Object.fromEntries(X.slice(2).map(a=>[a.c,a]))};
+const $=i=>document.getElementById(i), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const pc=v=>v.toFixed(1)+'%', wk=v=>v.toFixed(1)+' weeks';
+const M={
+ o18:{n:'Waiting over 18 weeks',std:8,h0:30,mx:52,step:5,div:10,f:pc,d:v=>v.toFixed(1)+' points',s:'8%',k:'the 8% standard',leg:'Sea level (heavy line) is the NHS standard: no more than 8% of the list over 18 weeks. Each contour is 5 points.',ends:[0,8,20,40,60],u:'%',tick:[5,10,20]},
+ med:{n:'Typical wait so far (median)',std:7.5,h0:9,mx:14.5,step:1,div:10,f:wk,d:v=>v.toFixed(1)+' weeks',s:'7.5 weeks',k:'February 2020',leg:'Sea level (heavy line) is England before the pandemic, 7.5 weeks in February 2020. Each contour is 1 week.',ends:[0,7.5,12,22],u:'w',tick:[2,5,10]},
+ o52:{n:'Waiting over a year',std:1,h0:2,mx:14,step:1,div:100,f:v=>v.toFixed(v<1?2:1)+'%',d:v=>v.toFixed(v<1?2:1)+' points',s:'1%',k:'the 1% goal',leg:'Sea level (heavy line) is the goal set for March 2026: under 1% of the list over a year. Each contour is 1 point.',ends:[0,1,5,15],u:'%',tick:[.5,1,2,5,10]}};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const lv=(x,m)=>Math.asinh((x-m.std)/m.h0)/Math.asinh(m.mx/m.h0);   // height and colour: minutes from the standard, compressed at the top as in GB Power Flow
+const mName=(m,short)=>{const [y,k]=m.split('-');return (short?MON[k-1].slice(0,3):MON[k-1])+' '+y};
+const fmt=v=>v==null?'no data':M[S.meas].f(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TK=Object.keys(D.tf),cache=new Map();
+function dec(v,k,t,a){const id=a+k+t;let x=cache.get(id);if(!x){x=v[k][TK.indexOf(t)].split(',').map(q=>q===''?null:+q/M[k].div);cache.set(id,x)}return x}
+const S={unit:'icb',meas:'o18',tf:'C_999',dim:'3d',t:D.months.length-1,sel:null};
+const per=()=>D.months,T=()=>S.t,pName=(i,sh)=>mName(D.months[i],sh);
+const serA=c=>dec(D.icb[c].v,S.meas,S.tf,c),serE=()=>dec(D.eng,S.meas,S.tf,'E'),flag=(c,i)=>+(D.icb[c].v.w[TK.indexOf(S.tf)][i]||0);
+const rows=()=>Object.entries(D.icb).map(([c,a])=>({c,n:a.n,s:a.s,v:serA(c)[T()],w:flag(c,T())}));
+const eng=()=>serE()[T()];
+
+// ---- grid and field (after the landscape view in GB Power Flow)
+const VB=G.view, CELL=2.5, W=Math.ceil(VB[2]/CELL), H=Math.ceil(VB[3]/CELL), grids={}, P2={};
+const path=(k,d)=>P2[k]||(P2[k]=new Path2D(d));
+function blur(f,sig){const r=Math.ceil(sig*3),k=[];let ks=0;for(let i=-r;i<=r;i++){const q=Math.exp(-i*i/(2*sig*sig));k.push(q);ks+=q}
+  const t=new Float32Array(W*H),o=new Float32Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0;for(let d=Math.max(-r,-x);d<=Math.min(r,W-1-x);d++)s+=f[y*W+x+d]*k[d+r];t[y*W+x]=s/ks}
+  for(let x=0;x<W;x++)for(let y=0;y<H;y++){let s=0;for(let d=Math.max(-r,-y);d<=Math.min(r,H-1-y);d++)s+=t[(y+d)*W+x]*k[d+r];o[y*W+x]=s/ks}
+  return o}
+function grid(u){if(grids[u])return grids[u];const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true}),z=new Int8Array(W*H).fill(-1),keys=Object.keys(G[u]),best=new Uint8Array(W*H);
+  keys.forEach((c,k)=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.setTransform(1/CELL,0,0,1/CELL,-VB[0]/CELL,-VB[1]/CELL);x.fill(path(u+c,G[u][c]));const a=x.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)if(a[i*4+3]>best[i]&&a[i*4+3]>90){best[i]=a[i*4+3];z[i]=k}});
+  const cen=keys.map((c,k)=>{let sx=0,sy=0,n=0;for(let i=0;i<W*H;i++)if(z[i]===k){sx+=i%W;sy+=i/W|0;n++}sx/=n;sy/=n;let b=0,bd=1e9;for(let i=0;i<W*H;i++)if(z[i]===k){const d=(i%W-sx)**2+((i/W|0)-sy)**2;if(d<bd){bd=d;b=i}}return b});
+  return grids[u]={z,keys,cen}}
+function field(){const g=grid(S.unit),m=M[S.meas],val={},f=new Float32Array(W*H),q=new Float32Array(W*H),v=new Float32Array(W*H),on=new Uint8Array(W*H);
+  rows().forEach(r=>val[r.c]=r.v);
+  for(let i=0;i<W*H;i++){const k=g.z[i],x=k<0?null:val[g.keys[k]];if(x!=null){on[i]=1;q[i]=1;f[i]=lv(x,m)}}
+  const a=blur(f,12/CELL),b=blur(q,12/CELL);for(let i=0;i<W*H;i++)v[i]=on[i]||(g.z[i]>=0&&b[i]>.002)?a[i]/b[i]:0;return {v,on}}   // areas without data sit at their neighbours' height, painted grey
+const RAMP=[[-1,[13,43,82]],[-.55,[38,88,150]],[-.2,[103,152,204]],[-.03,[168,198,224]],[0,[206,214,200]],[.03,[186,211,156]],[.2,[146,187,104]],[.45,[216,191,114]],[.7,[154,106,60]],[1,[243,238,230]]];
+const col=v=>{v=Math.max(-1,Math.min(1,v));for(let i=1;i<RAMP.length;i++)if(v<=RAMP[i][0]){const [a,c]=RAMP[i-1],[b,d]=RAMP[i],t=(v-a)/(b-a);return c.map((q,k)=>q+(d[k]-q)*t)}return RAMP[9][1]};
+function paint({v,on},flat){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H);
+  // colour spreads two cells past the coast, then the outline clips it, so no pale fringe shows
+  const src=new Int32Array(W*H).map((_,i)=>on[i]?i:-1);for(let p=0;p<2;p++){const o=src.slice();for(let i=W+1;i<W*H-W-1;i++)if(o[i]<0)for(const d of[1,-1,W,-W,W+1,W-1,-W-1,1-W])if(o[i+d]>=0){src[i]=o[i+d];break}}
+  const at=(i,j)=>on[j]?v[j]:v[i];
+  for(let i=0;i<W*H;i++){const s=src[i];if(s<0)continue;const nx=-(at(s,s+1)-at(s,s-1))*30,ny=-(at(s,s+W)-at(s,s-W)*1)*30,sh=Math.max(0,(-.6*nx-.6*ny+.53)/Math.hypot(nx,ny,1))/.53,c=col(v[s]),m=flat?1:.62+.42*Math.min(sh,1.35);for(let k=0;k<3;k++)im.data[i*4+k]=Math.min(255,c[k]*m);im.data[i*4+3]=255}
+  x.putImageData(im,0,0);return cv}
+function contours({v,on}){const m=M[S.meas],X=i=>VB[0]+(i+.5)*CELL,Y=j=>VB[1]+(j+.5)*CELL,out=[];let hi=0,lo=0;for(const q of v){if(q>hi)hi=q;if(q<lo)lo=q}
+  for(let n=-Math.floor(m.std/m.step);n<40;n++){const l=lv(m.std+n*m.step,m);if(l<lo||l>hi)continue;let d='';for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const p=j*W+i;if(!on[p]||!on[p+1]||!on[p+W]||!on[p+W+1])continue;const a=v[p]-l,b=v[p+1]-l,c=v[p+W+1]-l,e=v[p+W]-l,t=[];
+    if(a>0!==b>0)t.push([X(i)+CELL*a/(a-b),Y(j)]);if(b>0!==c>0)t.push([X(i+1),Y(j)+CELL*b/(b-c)]);if(e>0!==c>0)t.push([X(i)+CELL*e/(e-c),Y(j+1)]);if(a>0!==e>0)t.push([X(i),Y(j)+CELL*a/(a-e)]);
+    for(let k=0;k+1<t.length;k+=2)d+=`M${t[k][0].toFixed(1)} ${t[k][1].toFixed(1)}L${t[k+1][0].toFixed(1)} ${t[k+1][1].toFixed(1)}`}if(d)out.push([n,d])}return out}
+
+// one drawn surface serves both views
+function surface(F,flat,k){const cv=document.createElement('canvas');cv.width=VB[2]*k;cv.height=VB[3]*k;const x=cv.getContext('2d'),all=new Path2D();if(!flat){x.fillStyle=css('--sea');x.fillRect(0,0,cv.width,cv.height)}x.setTransform(k,0,0,k,-VB[0]*k,-VB[1]*k);
+  x.lineJoin='round';x.strokeStyle='rgba(60,60,60,.45)';x.lineWidth=.8;x.fillStyle=css('--abroad');G.other.forEach((d,i)=>{const p=path('o'+i,d);x.stroke(p);x.fill(p)});
+  for(const c in G[S.unit])all.addPath(path(S.unit+c,G[S.unit][c]));
+  x.strokeStyle=flat?'#857c6e':'rgba(20,20,20,.85)';x.lineWidth=flat?5.6:2.2;x.stroke(all);x.fillStyle=css('--nodata');x.fill(all);x.save();x.clip(all);x.imageSmoothingQuality='high';x.drawImage(paint(F,flat),VB[0],VB[1],W*CELL,H*CELL);x.restore();
+  for(const [n,d] of contours(F)){x.lineWidth=n?.6:1.7;x.strokeStyle=n?'rgba(40,30,20,.36)':'rgba(20,20,20,.8)';x.stroke(new Path2D(d))}
+  x.lineWidth=.5;x.strokeStyle='rgba(20,20,20,.3)';x.stroke(all);
+  if(S.sel&&G[S.unit][S.sel]){x.lineWidth=2.6;x.strokeStyle='#0b0b0b';x.stroke(path(S.unit+S.sel,G[S.unit][S.sel]))}
+  return cv}
+
+// ---- 3D
+let T3=null,load=null,F=null;const box=$('land3d'),ZK=85;
+const three=()=>load||(load=Promise.race([Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]),new Promise((_,r)=>setTimeout(()=>r(Error('timed out')),20000))]));
+async function draw3d(){if(!T3){if(!box.firstChild)box.innerHTML='<div class="msg">Loading 3D view…</div>';let H3,OC,ren;
+    try{[H3,{OrbitControls:OC}]=await three();if(T3)return draw3d();ren=new H3.WebGLRenderer({antialias:true})}catch(e){load=null;S.dim='2d';sync();draw();$('note').textContent='The 3D view could not start on this device, so this is the flat view.';return}
+    ren.setPixelRatio(Math.min(2,devicePixelRatio));box.innerHTML='';box.appendChild(ren.domElement);
+    const sc=new H3.Scene(),cam=new H3.PerspectiveCamera(35,1,5,6000),geo=new H3.PlaneGeometry(W*CELL,H*CELL,W-1,H-1),mat=new H3.MeshLambertMaterial({alphaTest:.5}),mesh=new H3.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;sc.add(mesh);
+    sc.add(new H3.HemisphereLight(0xffffff,0x8a8a80,1.6));const sun=new H3.DirectionalLight(0xffffff,1.7);sun.position.set(-600,600,-500);sc.add(sun);
+    const ctl=new OC(cam,ren.domElement);ctl.maxPolarAngle=Math.PI*.46;ctl.minDistance=120;ctl.maxDistance=2200;ctl.screenSpacePanning=false;
+    const render=()=>{sc.background=new H3.Color(css('--sea'));ren.render(sc,cam);labels()};ctl.addEventListener('change',render);
+    const size=()=>{const r=box.getBoundingClientRect();if(!r.width)return;ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();if(!size.touched){const wide=innerWidth>900,d=Math.max(wide?680:600,(wide?860:640)/cam.aspect)/(2*Math.tan(17.5*Math.PI/180)),t=40*Math.PI/180,ox=wide?-50:38;cam.position.set(ox,d*Math.cos(t),30+d*Math.sin(t));ctl.target.set(ox,0,30);ctl.update()}render()};
+    ctl.addEventListener('start',()=>size.touched=1);
+    T3={H3,cam,geo,mat,mesh,render,size};new ResizeObserver(size).observe(box)}
+  if(S.dim!=='3d')return;const p=T3.geo.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.max(-1,Math.min(1.5,F.v[i]))*ZK);p.needsUpdate=true;T3.geo.computeVertexNormals();
+  if(T3.mat.map)T3.mat.map.dispose();const t=new T3.H3.CanvasTexture(surface(F,true,2.6));t.colorSpace=T3.H3.SRGBColorSpace;t.anisotropy=8;T3.mat.map=t;T3.mat.needsUpdate=true;T3.size()}
+function drawFlat(){const s=$('flat');s.setAttribute('viewBox',vb().join(' '));const u=surface(F,false,2.2).toDataURL();s.innerHTML=`<image href="${u}" x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}"/>`;labels()}
+
+// ---- labels, hover, picking
+function fit2(){const r=$('stage').getBoundingClientRect(),w=r.width||1,h=r.height||1,k=Math.min(w/600,h/VB[3]),cx=innerWidth>900?Math.max(368-145/k,672-w/2/k):368;return {k,x:cx-w/2/k,y:VB[1]+VB[3]/2-h/2/k,w:w/k,h:h/k}}
+const vb=()=>{const q=fit2();return [q.x,q.y,q.w,q.h]};
+function place(c){const g=grid(S.unit),i=g.cen[g.keys.indexOf(c)],gx=i%W,gy=i/W|0,r=$('stage').getBoundingClientRect();
+  if(S.dim==='3d'&&T3){const v=new T3.H3.Vector3(-W*CELL/2+gx*CELL,Math.min(1.5,F.v[i])*ZK,-H*CELL/2+gy*CELL).project(T3.cam);return [(v.x+1)/2*r.width,(1-v.y)/2*r.height]}
+  const q=fit2();return [(VB[0]+(gx+.5)*CELL-q.x)*q.k,(VB[1]+(gy+.5)*CELL-q.y)*q.k]}
+function labels(){const R=rows().filter(r=>r.v!=null).sort((a,b)=>b.v-a.v);if(!R.length){$('labels').innerHTML='';return}
+  const want=[...new Set([S.sel,R[0].c,R.at(-1).c,...(R.length>3?[R[1].c,R.at(-2).c]:[])])].map(c=>R.find(r=>r.c===c)).filter(Boolean),put=[],L=$('labels'),w=L.clientWidth,wide=innerWidth>900;
+  L.innerHTML=want.map(r=>`<div class="${r.c===S.sel?'sel':''}">${esc(r.s)}<br><b>${fmt(r.v)}</b></div>`).join('');
+  [...L.children].forEach((e,i)=>{let [x,y]=place(want[i].c);y-=9;const a=e.offsetWidth/2+3,h=e.offsetHeight+10,b=[x-a,y-h,x+a,y];const clash=put.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])||b[0]<(wide&&(y<210||y>L.clientHeight-170)?280:0)||b[2]>w||b[1]<0;if(clash)e.remove();else{put.push(b);e.style.left=x+'px';e.style.top=y+'px'}})}
+function hit(e){const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let gx,gy;
+  if(S.dim==='3d'){if(!T3)return null;const c=new T3.H3.Raycaster();c.setFromCamera(new T3.H3.Vector2(x/r.width*2-1,1-y/r.height*2),T3.cam);const o=c.ray.origin,d=c.ray.direction;   // march the ray down to the height grid
+    for(let t=(140-o.y)/d.y;;t+=2){const p=o.clone().addScaledVector(d,t);gx=Math.round((p.x+W*CELL/2)/CELL);gy=Math.round((p.z+H*CELL/2)/CELL);if(p.y<-80)return null;if(gx<0||gy<0||gx>=W||gy>=H){continue}if(p.y<=Math.min(1.5,F.v[gy*W+gx])*ZK+.5)break}}
+  else{const q=fit2();gx=Math.floor((x/q.k+q.x-VB[0])/CELL);gy=Math.floor((y/q.k+q.y-VB[1])/CELL);if(gx<0||gy<0||gx>=W||gy>=H)return null}
+  const g=grid(S.unit),k=g.z[gy*W+gx];return k<0?null:g.keys[k]}
+let down=null;const st=$('stage');
+st.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];$('tip').hidden=true});
+st.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)select(hit(e));down=null});
+st.addEventListener('pointerleave',()=>$('tip').hidden=true);
+st.addEventListener('pointermove',e=>{if(down||e.pointerType==='touch')return;const c=hit(e),t=$('tip');if(!c){t.hidden=true;return}const r=rows().find(q=>q.c===c),m=M[S.meas],b=st.getBoundingClientRect();
+  t.innerHTML=`<b>${esc(r.n)}</b><br>${r.v==null?(r.w===2?'Main hospitals sent no data this month':'No comparable figure'):`${fmt(r.v)}${S.meas==='med'?'':' of the list'}<br>${m.d(Math.abs(r.v-m.std))} ${r.v>m.std?'above':'below'} ${m.k}`}${r.w===1?'<br>Incomplete: some hospitals missing':''}`;t.hidden=false;t.style.left=Math.min(e.clientX-b.left+14,b.width-t.offsetWidth-6)+'px';t.style.top=Math.max(4,e.clientY-b.top-t.offsetHeight-10)+'px'});
+function select(c){S.sel=c===S.sel?null:c;draw()}
+
+// ---- panel
+function panel(){const m=M[S.meas],R=rows(),ok=R.filter(r=>r.v!=null).sort((a,b)=>b.v-a.v),e=eng(),met=ok.filter(r=>r.v<=m.std).length,a=ok[0],z=ok.at(-1),inc=r=>r.w?' (incomplete)':'';
+  const big=+D.eng.n.split(',')[T()]*100,tile=[['England',e==null?'no data':fmt(e),e==null?'':m.d(Math.abs(e-m.std))+(e>m.std?' above ':' below ')+m.k]];
+  tile.push(S.tf==='C_999'?['On the waiting list',(big/1e6).toFixed(2)+'m','in England, as reported']:['At or below sea level',met+' of '+ok.length,'local areas']);
+  if(ok.length)tile.push(['Highest',fmt(a.v),esc(a.n)+inc(a)],['Lowest',fmt(z.v),esc(z.n)+inc(z)]);
+  $('tiles').innerHTML=ok.length?tile.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="n">${t[2]}</div></div>`).join(''):'<p class="hint">No figures for this treatment in this month.</p>';
+  const mx=Math.max(...ok.map(r=>r.v),m.std)*1.02;
+  $('liT').textContent='Local areas, longest waits first';$('liN').textContent=m.n+(S.tf==='C_999'?'':', '+D.tf[S.tf])+', '+pName(T())+'. The red line is sea level ('+m.s+'). Choose an area to follow it.';
+  $('list').innerHTML=[...ok,...R.filter(r=>r.v==null)].map(r=>`<button type="button" data-c="${r.c}" class="${r.c===S.sel?'sel':''}" aria-pressed="${r.c===S.sel}"><span>${esc(r.n)}${r.w===1&&r.v!=null?' <span class="hint">incomplete</span>':''}</span><span class="t">${r.v==null?'':`<i style="width:${r.v/mx*100}%;background:rgb(${col(lv(r.v,m)).map(q=>q*.86|0)})"></i><s style="left:${m.std/mx*100}%"></s>`}</span><span class="n">${fmt(r.v).replace(' weeks',' wks')}</span></button>`).join('');
+  const h=S.sel&&D.icb[S.sel];$('hosp').innerHTML=h?`<h2>Where people in ${esc(h.s)} are waiting</h2><p class="hint">Five largest lists, all treatments, ${pName(D.months.length-1)}. Trusts that sent no data are not shown.</p><table><tr><th>Provider</th><th>On list</th><th>Over 18 weeks</th></tr>${h.p.map(q=>`<tr><td>${esc(q[0])}</td><td>${q[1].toLocaleString('en-GB')}</td><td>${(q[2]/10).toFixed(1)}%</td></tr>`).join('')}</table>`:'';
+  chart()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)select(b.dataset.c)};
+let cx=null;
+function chart(){const s=$('chart'),w=s.clientWidth,h=170,m=M[S.meas],P=per(),E=serE(),sel=S.sel&&D.icb[S.sel],A=sel?serA(S.sel):null;if(!w)return;
+  const big=Math.max(m.std,...E.filter(q=>q!=null),...(A||[]).filter(q=>q!=null)),tick=m.tick.find(q=>big/q<=5)||20,top=Math.ceil(big/tick)*tick,L=36,R=w-8,x=i=>L+(R-L)*i/(P.length-1),y=v=>h-22-(h-34)*v/top;cx={L,R,n:P.length,off:0};
+  const line=(V,c,sw)=>{let d='',pen=0;V.forEach((v,i)=>{if(v==null){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=1});return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`};
+  let o='';for(let v=0;v<=top;v+=tick)o+=`<path d="M${L} ${y(v)}H${R}" stroke="var(--border)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v+m.u}</text>`;
+  P.forEach((p,i)=>{if(p.endsWith('-01')&&(w>340||+p.slice(0,4)%2===1))o+=`<text x="${x(i)}" y="${h-5}" text-anchor="middle">${p.slice(0,4)}</text>`});
+  o+=`<path d="M${L} ${y(m.std)}H${R}" stroke="var(--std)" stroke-width="1.5" stroke-dasharray="5 4"/>`+line(E,sel?'var(--text-muted)':'var(--text-primary)',2)+(A?line(A,'var(--line)',2.2):'');
+  const i=T();if(i>=0){o+=`<path d="M${x(i)} 8V${h-22}" stroke="var(--text-primary)" stroke-opacity=".45"/>`;for(const [V,c] of[[E,sel?'var(--text-muted)':'var(--text-primary)'],[A,'var(--line)']])if(V&&V[i]!=null)o+=`<circle cx="${x(i)}" cy="${y(V[i])}" r="4.5" fill="${c}" stroke="var(--surface-1)" stroke-width="2"/>`}
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=o;$('chT').textContent=m.n+(S.tf==='C_999'?'':', '+D.tf[S.tf])+', by month';
+  $('keys').innerHTML=`<span><i style="border-color:${sel?'var(--text-muted)':'var(--text-primary)'}"></i>England</span>${sel?`<span><i style="border-color:var(--line)"></i>${esc(sel.s||sel.n)}</span>`:''}<span><i style="border-color:var(--std);border-top-style:dashed"></i>Sea level, ${m.s}</span>`}
+$('chart').onclick=e=>{const r=$('chart').getBoundingClientRect(),i=Math.round((e.clientX-r.left-cx.L)/(cx.R-cx.L)*(cx.n-1));stop();S.t=Math.max(0,Math.min(cx.n-1,i));draw()};
+
+// ---- controls
+function sync(){$('dim').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===S.dim;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('land3d').hidden=S.dim!=='3d';$('flat').style.display=S.dim==='3d'?'none':'';$('meas').value=S.meas;$('tf').value=S.tf;
+  const n=per().length-1;$('slide').max=n;$('slide').value=T();$('when').textContent=pName(T());$('prev').disabled=T()===0;$('next').disabled=T()===n;
+  $('note').textContent=S.dim==='3d'?'Drag to turn, scroll or pinch to zoom. Tap an area to follow it.':'Point at an area for its figure. Tap to follow it.';
+  const m=M[S.meas];$('legT').textContent=m.n;const c=$('ramp').getContext('2d'),lo=lv(0,m);for(let i=0;i<240;i++){c.fillStyle=`rgb(${col(lo+(1-lo)*i/239).map(Math.round)})`;c.fillRect(i,0,1,11)}
+  $('ends').innerHTML=m.ends.map((q,i)=>`<span style="left:${Math.min(100,(lv(q,m)-lo)/(1-lo)*100)}%">${q===m.std?`<b>${q+m.u}</b>`:q+m.u+(i===m.ends.length-1?'+':'')}</span>`).join('');
+  $('legN').textContent=m.leg+' Grey: no comparable data.'}
+function draw(){F=field();sync();if(S.dim==='3d')draw3d();else drawFlat();panel()}
+let timer=null;const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
+const go=d=>{S.t=Math.max(0,Math.min(per().length-1,S.t+d));draw()};
+$('meas').innerHTML=Object.entries(M).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');$('tf').innerHTML=TK.map(k=>`<option value="${k}">${esc(D.tf[k])}</option>`).join('');
+$('play').onclick=()=>{if(timer)return stop();if(T()===per().length-1){S.t=0;draw()}$('play').textContent='Pause';timer=setInterval(()=>{go(1);if(T()===per().length-1)stop()},320)};
+$('prev').onclick=()=>{stop();go(-1)};$('next').onclick=()=>{stop();go(1)};$('slide').oninput=e=>{stop();S.t=+e.target.value;draw()};
+$('dim').onclick=e=>{const k=e.target.dataset.k;if(k){S.dim=k;draw()}};
+$('meas').onchange=e=>{S.meas=e.target.value;draw()};$('tf').onchange=e=>{S.tf=e.target.value;draw()};
+const ro=new ResizeObserver(()=>{chart();if(S.dim==='2d'){$('flat').setAttribute('viewBox',vb().join(' '));labels()}});ro.observe($('chart'));ro.observe(st);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+draw();
+}
+</script>
+</body>
+</html>

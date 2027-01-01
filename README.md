@@ -3,8 +3,9 @@
 NHS data for England, drawn as landscapes.
 
 - [Ambulance response times](https://timdaw37.github.io/nhs-maps/ambulance/): hills are slower than the NHS standard, valleys are faster. Pins show A&E departments, and taller pins mean slower ambulance handovers.
+- [Hospital waiting times](https://timdaw37.github.io/nhs-maps/waiting-times/): the higher the ground, the longer the waits for planned treatment.
 
-Each map is a single HTML file. Data sources, method and limits are described on the page.
+Data sources, method and limits are described on the page.
 
 ## Licence
 

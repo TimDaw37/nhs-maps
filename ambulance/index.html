@@ -25,7 +25,7 @@ button,select{font:inherit;font-size:13px;border:1px solid var(--border);backgro
 button:hover,select:hover{border-color:var(--text-muted)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--line);outline-offset:1px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 62px);min-height:640px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 94px);min-height:640px}
 #mapwrap{position:relative;background:var(--sea);overflow:hidden}
 #flat,#land3d{position:absolute;inset:0;width:100%;height:100%}
 #land3d{touch-action:none;cursor:grab}
@@ -46,6 +46,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 
 #ramp{display:block;width:100%;height:11px;border-radius:3px;margin:5px 0 2px}
 #ends{position:relative;height:16px}#ends span{position:absolute;transform:translateX(-50%);white-space:nowrap}#ends span:first-child{transform:none}#ends span:last-child{transform:translateX(-100%)}
 #leg p{margin:4px 0 0;line-height:1.38}
+.maps{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;margin-top:3px}.maps a{color:var(--line);padding:3px 0}.maps b{font-weight:600;padding:3px 0}
 #time{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
 #time output{font-weight:600;min-width:118px;text-align:center;font-variant-numeric:tabular-nums}
 #slide{width:150px;accent-color:var(--text-primary)}
@@ -82,7 +83,7 @@ summary{cursor:pointer;color:var(--text-primary);font-weight:600;min-height:28px
 </head>
 <body>
 <header>
-  <div><h1>England's ambulances: where the wait is steepest</h1><div class="sub">Hills are slower than the NHS standard, valleys are faster</div></div>
+  <div><h1>England's ambulances: where the wait is steepest</h1><div class="sub">Hills are slower than the NHS standard, valleys are faster</div><nav class="maps" aria-label="NHS maps"><b aria-current="page">Ambulances</b><a href="https://timdaw37.github.io/nhs-maps/waiting-times/">Hospital waiting times</a></nav></div>
   <div id="time"><button id="play" type="button">Play</button><button id="prev" type="button" aria-label="Earlier">◀</button><output id="when"></output><button id="next" type="button" aria-label="Later">▶</button><input id="slide" type="range" min="0" step="1" aria-label="Month"></div>
 </header>
 <main>
@@ -116,7 +117,7 @@ summary{cursor:pointer;color:var(--text-primary);font-weight:600;min-height:28px
       <p><b>A&amp;E pins.</b> The 179 pins are England's A&amp;E departments with consultant-led emergency care, from NHS England's site-level figures for November 2026, placed by postcode. Eye, maternity and similar single-specialty units are left out. Airedale was added because it receives ambulances but is not in that file. Some children's hospitals share a site with the main one, so pins overlap.</p>
       <p><b>Handovers.</b> NHS England publishes handover times for each hospital trust, not each A&amp;E, so every pin of a trust has the same colour and height. Pin height is proportional to the time, so a pin twice as tall means twice the handover, and the foot of the pin marks the A&amp;E. A short grey pin has no figure. Pin heights use their own scale, not the hills' scale. They cover all ambulance handovers to the trust, including the few that go straight to a ward, and start in October 2023. Trust-months with under 20 handovers are ignored. Each trust is counted once, in the area NHS England lists it under, or for ambulance services the area its busiest A&amp;E sits in, although patients cross boundaries. Isle of Wight handovers are not published.</p>
       <p><b>Why only England?</b> Wales, Scotland and Northern Ireland use different call categories or do not publish a matching monthly series, so they are left flat and grey.</p>
-      <p>Sources: <a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ambulance-quality-indicators/">NHS England, Ambulance Quality Indicators</a> and <a href="https://www.england.nhs.uk/statistics/ambulance-management-information/">Ambulance Management Information</a>, and <a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/ae-attendances-and-emergency-admissions-2026-27/">A&amp;E site activity</a>, all published 10 December 2026. Site postcodes: <a href="https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RK950">NHS Organisation Data Service</a>. Prompted by <a href="https://ukbynumbers.org/nhs-and-healthcare/">UK by Numbers</a>. Landscape method from <a href="https://timdaw37.github.io/gb-power-flow/">GB Power Flow</a>. Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2026. Other coastlines: GB Power Flow.</p>
+      <p>Sources: <a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ambulance-quality-indicators/">NHS England, Ambulance Quality Indicators</a> and <a href="https://www.england.nhs.uk/statistics/ambulance-management-information/">Ambulance Management Information</a>, and <a href="https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/ae-attendances-and-emergency-admissions-2026-27/">A&amp;E site activity</a>, all published 10 December 2026. Site postcodes: <a href="https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/RK950">NHS Organisation Data Service</a>. Sister map: <a href="https://timdaw37.github.io/nhs-maps/waiting-times/">hospital waiting times</a>. Prompted by <a href="https://ukbynumbers.org/nhs-and-healthcare/">UK by Numbers</a>. Landscape method from <a href="https://timdaw37.github.io/gb-power-flow/">GB Power Flow</a>. Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2026. Other coastlines: GB Power Flow.</p>
     </details>
   </aside>
 </main>
